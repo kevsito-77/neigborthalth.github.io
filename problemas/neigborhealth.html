@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Neighbor Health</title>
+  
+  <link rel="icon" type="image/png" href="img/casa.png">
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+  <style>
+    :root {
+      --color-primary-green: #a7f3d0;
+      --color-secondary-cyan: #7dd3fc;
+      --color-dark-bg: #111827;
+      --color-light-bg: #ffffff;
+      --color-text-dark: #111827;
+      --color-text-light: #ffffff;
+      --font-main: 'Neue Montreal', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --border-pixel: 3px solid var(--color-text-dark);
+      --transition-retro: all 0.2s cubic-bezier(0.19, 1, 0.22, 1);
+    }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: var(--font-main);
+      background-color: var(--color-light-bg);
+      color: var(--color-text-dark);
+      overflow-x: hidden;
+      line-height: 1.5;
+      padding-top: 85px;
+    }
+    h1, h2, h3, .text-heading {
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      color: inherit;
+    }
+    h1 {
+      font-size: clamp(2.2rem, 5vw, 4rem);
+      margin-bottom: 1rem;
+    }
+    h2 {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      margin-bottom: 1.5rem;
+    }
+    p {
+      font-size: clamp(1rem, 1.2vw, 1.25rem);
+      margin-bottom: 1.25rem;
+    }
+    .retro-navbar {
+      background-color: var(--color-light-bg);
+      border-bottom: var(--border-pixel);
+      padding: 10px 5%;
+    }
+    .retro-brand-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+    .retro-brand-logo {
+      width: 45px;
+      height: 45px;
+      object-fit: contain;
+      border: 2px solid var(--color-text-dark);
+      border-radius: 8px;
+      background-color: #fff;
+    }
+    .retro-brand-link {
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--color-text-dark) !important;
+      font-size: 1.5rem;
+      margin: 0;
+    }
+    .retro-nav-link {
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--color-text-dark) !important;
+      border: 2px solid transparent;
+      padding: 5px 15px !important;
+      margin: 0 5px;
+      transition: var(--transition-retro);
+    }
+    .retro-nav-link:hover {
+      background-color: var(--color-secondary-cyan);
+      border: 2px solid var(--color-text-dark);
+      box-shadow: 2px 2px 0px var(--color-text-dark);
+    }
+    .section-hero {
+      position: relative;
+      height: calc(100vh - 85px);
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--color-dark-bg);
+    }
+    .carousel-container {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+    .carousel-slide {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0;
+      transition: opacity 0.8s ease-in-out;
+    }
+    .carousel-slide img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    .carousel-slide.active {
+      opacity: 1;
+    }
+    .carousel-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(to right, rgba(17, 24, 39, 0.85) 0%, rgba(17, 24, 39, 0.6) 40%, rgba(17, 24, 39, 0) 100%);
+      z-index: 2;
+    }
+    .hero-content {
+      position: relative;
+      z-index: 3;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      max-width: 600px;
+      padding: 0 5%;
+      color: var(--color-text-light);
+    }
+    .hero-brand {
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--color-primary-green);
+      margin-bottom: 1rem;
+      display: inline-block;
+      background-color: var(--color-text-dark);
+      padding: 4px 12px;
+      border: 2px solid var(--color-primary-green);
+    }
+    .hero-slogan {
+      font-size: clamp(1.1rem, 2vw, 1.5rem);
+      color: var(--color-secondary-cyan);
+      margin-bottom: 2rem;
+      font-weight: 600;
+    }
+    .carousel-nav {
+      position: absolute;
+      bottom: 40px;
+      right: 5%;
+      z-index: 3;
+      display: flex;
+      gap: 15px;
+    }
+    .control-btn {
+      width: 50px;
+      height: 50px;
+      border: var(--border-pixel);
+      background-color: var(--color-secondary-cyan);
+      color: var(--color-text-dark);
+      font-size: 1.2rem;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 4px 4px 0px var(--color-text-dark);
+      transition: var(--transition-retro);
+    }
+    .control-btn:hover {
+      background-color: var(--color-primary-green);
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--color-text-dark);
+    }
+    .section-purple {
+      background-color: var(--color-primary-green);
+      color: var(--color-text-dark);
+      padding: 100px 5%;
+      border-top: var(--border-pixel);
+      border-bottom: var(--border-pixel);
+    }
+    .retro-card {
+      background-color: var(--color-light-bg);
+      color: var(--color-text-dark);
+      border: var(--border-pixel);
+      padding: 2.5rem;
+      margin-top: 2rem;
+      position: relative;
+      border-radius: 0px; 
+      box-shadow: 8px 8px 0px var(--color-text-dark);
+    }
+    .community-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 40px;
+      align-items: center;
+    }
+    .community-image-container {
+      border: var(--border-pixel);
+      box-shadow: 8px 8px 0px var(--color-text-dark);
+      background-color: var(--color-secondary-cyan);
+      aspect-ratio: 4/3;
+      overflow: hidden;
+    }
+    .community-image-container img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    .btn-pattern {
+      display: inline-block;
+      font-family: var(--font-main);
+      font-weight: 700;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 0.8rem 2rem;
+      font-size: 1.1rem;
+      border: var(--border-pixel);
+      border-radius: 0px;
+      cursor: pointer;
+      background-color: var(--color-secondary-cyan);
+      color: var(--color-text-dark);
+      box-shadow: 4px 4px 0px var(--color-text-dark);
+      transition: var(--transition-retro);
+      margin-top: 1rem;
+    }
+    .btn-pattern:hover {
+      background-color: var(--color-light-bg);
+      transform: translate(2px, 2px);
+      box-shadow: 2px 2px 0px var(--color-text-dark);
+    }
+    .sombra-marcada {
+      box-shadow: 6px 6px 0px 0px #000000 !important;
+      border: 2px solid #000000 !important;
+      transition: all 0.2s ease; 
+    }
+    .sombra-marcada:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0px 0px #000000 !important;
+    }
+    .soluciones {
+      padding: 100px 5%;
+      background: #A7F3D0;
+      border-bottom: var(--border-pixel);
+    }
+    .soluciones h2 {
+      font-size: clamp(2rem, 4vw, 3.5rem);
+      font-weight: bold;
+      margin-bottom: 40px;
+      color: #111827;
+    }
+    .soluciones-container {
+      display: flex;
+      flex-direction: column;
+      gap: 50px;
+    }
+    .soluciones .card {
+      width: 100%;
+      max-width: 950px;
+      background: #fff;
+      border: var(--border-pixel);
+      box-shadow: 8px 8px 0 var(--color-text-dark);
+      border-radius: 0;
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      gap: 35px;
+      padding: 2.5rem;
+    }
+    .soluciones .card img {
+      width: 280px;
+      height: 210px;
+      object-fit: cover;
+      border: 2px solid var(--color-text-dark);
+      box-shadow: 4px 4px 0 var(--color-text-dark);
+    }
+    .soluciones .contenido {
+      flex: 1;
+    }
+    .soluciones .contenido h3 {
+      margin: 0 0 15px;
+      font-size: 24px;
+      color: #111827;
+    }
+    .soluciones .contenido p {
+      margin: 0;
+      font-size: 1.1rem;
+      line-height: 1.6;
+      text-align: justify;
+    }
+    .izquierda {
+      margin-right: auto;
+    }
+    .derecha {
+      margin-left: auto;
+    }
+    .section-our-solution {
+      background-color: var(--color-light-bg);
+      padding: 100px 5%;
+      border-bottom: var(--border-pixel);
+    }
+    .solution-meta-box {
+      border-left: 5px solid var(--color-secondary-cyan);
+      padding-left: 20px;
+      margin-top: 25px;
+    }
+    .solution-meta-item {
+      margin-bottom: 15px;
+    }
+    .solution-meta-item strong {
+      display: inline-block;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      color: #111827;
+      background-color: var(--color-primary-green);
+      padding: 2px 8px;
+      margin-bottom: 5px;
+      border: 1px solid var(--color-text-dark);
+    }
+    .solution-grid-card {
+      background-color: #ffffff;
+      border: var(--border-pixel);
+      box-shadow: 6px 6px 0px var(--color-text-dark);
+      border-radius: 0px;
+      height: 100%;
+      transition: var(--transition-retro);
+      display: flex;
+      flex-direction: column;
+    }
+    .solution-grid-card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0px var(--color-text-dark);
+    }
+    .solution-grid-card img {
+      height: 180px;
+      width: 100%;
+      object-fit: cover;
+      border-bottom: var(--border-pixel);
+    }
+    .solution-grid-card .card-body {
+      padding: 1.5rem;
+    }
+    .solution-grid-card .card-title {
+      font-size: 1.3rem;
+      margin-bottom: 12px;
+      color: #111827;
+    }
+    .solution-grid-card .card-text {
+      font-size: 0.95rem;
+      line-height: 1.5;
+      text-align: justify;
+      color: #374151;
+      margin: 0;
+    }
+    .benefits-section {
+      background-color: var(--color-light-bg);
+      padding: 80px 5%;
+    }
+    .benefits-section .card {
+      border: var(--border-pixel);
+      box-shadow: 6px 6px 0px var(--color-text-dark);
+      border-radius: 0px;
+      transition: var(--transition-retro);
+    }
+    .benefits-section .card:hover {
+      transform: translate(-2px, -2px);
+      box-shadow: 8px 8px 0px var(--color-text-dark);
+    }
+    .benefits-section img {
+      height: 200px;
+      object-fit: cover;
+      border-bottom: var(--border-pixel);
+    }
+    @media (max-width: 992px) {
+      .community-layout {
+        grid-template-columns: 1fr;
+      }
+      .carousel-overlay {
+        background: linear-gradient(to top, rgba(17, 24, 39, 0.95) 0%, rgba(17, 24, 39, 0.7) 70%, rgba(17, 24, 39, 0.4) 100%);
+      }
+      .hero-content {
+        max-width: 100%;
+        justify-content: flex-end;
+        padding-bottom: 120px;
+      }
+      .soluciones .card {
+        flex-direction: column;
+        padding: 1.5rem;
+      }
+      .soluciones .card img {
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4/3;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar navbar-expand-lg retro-navbar fixed-top">
+    <div class="container-fluid">
+      <a class="retro-brand-container" href="#">
+        <img src="img/casa.png" alt="Neighbor Health Logo" class="retro-brand-logo">
+        <span class="navbar-brand retro-brand-link">Neighbor Health</span>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link retro-nav-link" href="#hero">Home</a></li>
+          <li class="nav-item"><a class="nav-link retro-nav-link" href="#community">Community</a></li>
+          <li class="nav-item"><a class="nav-link retro-nav-link" href="#problems">Problems</a></li>
+          <li class="nav-item"><a class="nav-link retro-nav-link" href="#our-solution">Our Solution</a></li>
+          <li class="nav-item"><a class="nav-link retro-nav-link" href="#materials">Materials</a></li>
+          <li class="nav-item"><a class="nav-link retro-nav-link" href="#future-plans">Future Plans</a></li>
+          <li class="nav-item"><a class="nav-link retro-nav-link" href="#benefits">Benefits</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <main class="main-container">
+    
+    <section id="hero" class="section-hero">
+      <div class="carousel-container">
+        <div class="carousel-slide active">
+          <img src="img/calle.jpeg" alt="Damaged Street View">
+        </div>
+        <div class="carousel-slide">
+          <img src="img/niños.jpeg" alt="Children in Community">
+        </div>
+        <div class="carousel-slide">
+          <img src="img/piedra.jpeg" alt="Debris and Stones on Road">
+        </div>
+        <div class="carousel-overlay"></div>
+      </div>
+
+      <div class="hero-content">
+        <span class="hero-brand">Neighbor Health</span>
+        <h1>Damaged & Ruined Streets</h1>
+        <p class="hero-slogan">United for the neighborhood: if we see a problem, we create the solution.</p>
+        <p>Our infrastructure is failing. Potholes, broken asphalt, and unpaved roads prevent normal transit, putting immediate community health and safety at risk. Together, we can rebuild a safer neighborhood infrastructure.</p>
+      </div>
+
+      <div class="carousel-nav">
+        <button class="control-btn" id="prevBtn" aria-label="Previous">&lt;</button>
+        <button class="control-btn" id="nextBtn" aria-label="Next">&gt;</button>
+      </div>
+    </section>
+
+    <section id="community" class="section-purple">
+      <h2>About the community</h2>
+      <div class="retro-card">
+        <div class="community-layout">
+          <div class="community-image-container">
+            <img src="img/mala.jpeg" alt="Centro, San Miguel Community">
+          </div>
+          <div class="community-info">
+            <h3>Centro, San Miguel</h3>
+            <p style="margin-top: 1rem;">
+              Our community stands out for its hardworking spirit and the deep unity among neighbors. However, the historical deterioration of our road infrastructure limits our development and puts the safety of children and older adults at risk.
+            </p>
+            <p>
+              Through <strong>Neighbor Health</strong>, we aim to channel our community's strength to bring visibility to these challenges and propose realistic, transformative solutions built by the neighborhood, for the neighborhood.
+            </p>
+            <button class="btn-pattern">Explore Initiative</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="problems" class="soluciones">
+      <h2>PROBLEMS</h2>
+      <div class="soluciones-container">
+        
+        <div class="card izquierda">
+          <div class="community-image-container" style="box-shadow: 4px 4px 0 #111827;">
+            <img src="img/piedra.jpeg" alt="Severe Flooding">
+          </div>
+          <div class="contenido">
+            <h3>SEVERE FLOODING</h3>
+            <p>
+              During heavy storms the street it looks like a river because the rainwater flooding any place of the street and the poorly designed. It causes the ground to wash out, the streets to get uneven, and potholes to form, and with the traffic passing by it gets worse. The people can not walk for the Street.
+            </p>
+          </div>
+        </div>
+
+        <div class="card derecha">
+          <div class="community-image-container" style="box-shadow: 4px 4px 0 #111827;">
+            <img src="img/calle.jpeg" alt="Unannounced Street Closures">
+          </div>
+          <div class="contenido">
+            <h3>UNANNOUNCED STREET CLOSURES</h3>
+            <p>
+              Some residents block public roads months in advice for private events without warning. Which is why congestion then builds up and causes unexpected detours and disrupts everyone's daily mobility. This problem is tiring for people who have vehicles since it makes it much harder for them to get through and they have to look for other ways out.
+            </p>
+          </div>
+        </div>
+
+        <div class="card izquierda">
+          <div class="community-image-container" style="box-shadow: 4px 4px 0 #111827;">
+            <img src="img/mala.jpeg" alt="Damaged & Ruined Streets">
+          </div>
+          <div class="contenido">
+            <h3>DAMAGED & RUINED STREETS</h3>
+            <p>
+              The neighborhood streets are in a terrible condition, full of potholes and cracked pavement. With the streets being damaged, this situation is an accident hotspot and a nightmare for people who travel through the area daily, and it's worse when the ground is wet and creates mud.
+            </p>
+          </div>
+        </div>
+        
+      </div>
+    </section>
+
+    <section id="our-solution" class="section-our-solution">
+      <div class="container">
+        <h2 class="fw-bold mb-4" style="font-size: 50px; color: #111827;">Our Solution</h2>
+        
+        <div class="retro-card" style="background-color: #f9fafb; margin-bottom: 50px;">
+          <div class="row align-items-center">
+            <div class="col-md-4 mb-4 mb-md-0">
+              <div class="community-image-container" style="aspect-ratio: 4/3; box-shadow: 4px 4px 0px #111827;">
+                <img src="img/calle.jpeg" alt="Our Solution Action">
+              </div>
+            </div>
+            <div class="col-md-8">
+              <h3 style="font-size: 26px; margin-bottom: 0.8rem;">Strategic Infrastructure Renewal</h3>
+              <p style="font-size: 16px; line-height: 1.5; text-align: justify; margin-bottom: 1.2rem;">
+                We are going to propose stronger metal roofing and surface water leveling designs for key sections. This solution is practical, affordable, and useful during the rainy season to keep our neighborhood active and protected.
+              </p>
+              
+              <div class="solution-meta-box">
+                <div class="solution-meta-item">
+                  <strong>What they are going to do:</strong>
+                  <p class="m-0" style="font-size: 15px; color: #374151;">Coordinate localized asphalt patching, structure robust grid filters, and establish preemptive community detour coordination boards.</p>
+                </div>
+                <div class="solution-meta-item">
+                  <strong>How it helps:</strong>
+                  <p class="m-0" style="font-size: 15px; color: #374151;">It mitigates flash floods completely, prevents ongoing private chassis structural wear, and secures clear pathways for children going to school.</p>
+                </div>
+                <div class="solution-meta-item">
+                  <strong>Why it is realistic:</strong>
+                  <p class="m-0" style="font-size: 15px; color: #374151;">The structural materials are sourced directly through community micro-fundraisers and local volunteer handiwork, making implementation step-by-step and reliable.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+          
+          <div class="col">
+            <div class="solution-grid-card">
+              <img src="img/mala.jpeg" alt="Damaged & Ruined Streets Solution">
+              <div class="card-body">
+                <h5 class="card-title fw-bold">Damaged & Ruined Streets</h5>
+                <p class="card-text">
+                  Small fundraising activities, such as food sales or community events, can help raise money to buy concrete and other basic materials. Repairs can be completed little by little, giving priority to the most dangerous areas. Warning signs should remain until the repairs are finished.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col">
+            <div class="solution-grid-card">
+              <img src="img/calle.jpeg" alt="Unannounced Street Closures Solution">
+              <div class="card-body">
+                <h5 class="card-title fw-bold">Unannounced Street Closures</h5>
+                <p class="card-text">
+                  Temporary signs can be placed a few days before a street closure to inform drivers and pedestrians. Signs showing alternative routes should also be installed near the closed area. Information can also be shared through community notice boards or local social media pages.
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <div class="col">
+            <div class="solution-grid-card">
+              <img src="img/piedra.jpeg" alt="Severe Flooding Solution">
+              <div class="card-body">
+                <h5 class="card-title fw-bold">Severe Flooding</h5>
+                <p class="card-text">
+                  Installing simple metal grates over drain openings can help prevent plastic bottles, bags, leaves, and other waste from blocking the water flow. Regular cleaning of the drains before and during the rainy season would also improve drainage and reduce flooding. Small concrete channels can also direct rainwater toward nearby drains.
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </section>
+
+    <section id="materials" class="soluciones" style="background: #ffffff; border-bottom: var(--border-pixel);">
+      <h2>MATERIALS</h2>
+      <div class="soluciones-container">
+        
+        <div class="card izquierda">
+          <div class="community-image-container" style="box-shadow: 4px 4px 0 #111827;">
+            <img src="img/piedras.jpg" alt="Recycled Stones">
+          </div>
+          <div class="contenido">
+            <h3>RECYCLED STONES</h3>
+            <p>
+              Recycled stones from past constructions can be collected to help fill large potholes on the street. They are a great base layer because they are highly durable and create a strong foundation before laying concrete, which minimizes overall project expenses.
+            </p>
+          </div>
+        </div>
+
+        <div class="card derecha">
+          <div class="community-image-container" style="box-shadow: 4px 4px 0 #111827;">
+            <img src="img/tronco.webp" alt="Wood">
+          </div>
+          <div class="contenido">
+            <h3>WOOD</h3>
+            <p>
+              Wood is essential for constructing the temporary forms needed to shape the concrete while it cures. Using salvaged or donated wood keeps budgets low while ensuring that concrete borders and channels are molded perfectly straight and structured properly.
+            </p>
+          </div>
+        </div>
+
+        <div class="card izquierda">
+          <div class="community-image-container" style="box-shadow: 4px 4px 0 #111827;">
+            <img src="img/img.webp" alt="Cement">
+          </div>
+          <div class="contenido">
+            <h3>CEMENT</h3>
+            <p>
+              Cement serves as the core binding material to permanently fix cracks, fill holes, and reinforce drainage channels. Applying a high-quality mix prevents future erosion from heavy rains, ensuring long-lasting safety and easier transit for all neighbors.
+            </p>
+          </div>
+        </div>
+        
+      </div>
+    </section>
+
+    <section id="future-plans" style="background-color: #a7f3d0; padding: 60px 0;">
+      <div class="container">
+        <h1 class="text-left mb-4 fw-bold" style="font-size: 50px; color: #111827;">Future plans</h1>
+        <br>
+        <div class="row justify-content-center">
+          <div class="col-md-11 col-lg-10">
+            <div class="card mb-4 sombra-marcada" style="background-color: #ffffff; border-radius: 0px;">
+              <div class="card-body" style="padding: 2.5rem;">
+                <h5 class="card-title fw-bold" style="color: #111827; font-size: 24px; margin-bottom: 15px;">How this project will help in the future?</h5>
+                <p class="card-text" style="font-size: 18px; line-height: 1.7; color: #111827; text-align: justify;">
+                  With this project we are not only focused on repairing the streets, we are looking to enhance the community 
+                  image and help the people who live there, the security of the streets and the environment because remember that we 
+                  are using recycled materials to avoid damaging the soil so much. We want to save our streets and ensure the road safety of people.
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="benefits" class="benefits-section">
+      <div class="container">
+        <h2 class="fw-bold mb-5" style="color: #111827;">Benefits</h2>
+        <div class="row row-cols-1 row-cols-md-3 g-4">
+          <div class="col">
+            <div class="card h-100 shadow-sm"> 
+              <img src="img/calles.png" alt="Better Access">
+              <div class="card-body">
+                <h5 class="card-title fw-bold">Better Access for Everyone</h5>
+                <p class="card-text">Make the neighborhood entrance more accessible for both residents and visitors.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="card h-100 shadow-sm">
+              <img src="img/desagues.jpeg" alt="Water Flow">
+              <div class="card-body">
+                <h5 class="card-title fw-bold">Good Water Flow</h5>
+                <p class="card-text">By cleaning the gutters and leveling the street with cement, the rainwater will flow properly instead of getting stuck.</p>
+              </div>
+            </div>
+          </div>
+          <div class="col">
+            <div class="card h-100 shadow-sm">
+              <img src="img/zancudos.jpeg" alt="Mosquito Prevention">
+              <div class="card-body">
+                <h5 class="card-title fw-bold">Mosquito and Dengue Prevention</h5>
+                <p class="card-text">When the street is flat, water does not get trapped in holes. This destroys the places where mosquitoes grow, protecting the neighborhood from dangerous diseases like dengue.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const slides = document.querySelectorAll('.carousel-slide');
+      const nextBtn = document.getElementById('nextBtn');
+      const prevBtn = document.getElementById('prevBtn');
+      let currentIndex = 0;
+      let slideInterval;
+
+      function showSlide(index) {
+        slides.forEach(slide => slide.classList.remove('active'));
+        
+        if (index >= slides.length) currentIndex = 0;
+        else if (index < 0) currentIndex = slides.length - 1;
+        else currentIndex = index;
+
+        slides[currentIndex].classList.add('active');
+      }
+
+      function nextSlide() {
+        showSlide(currentIndex + 1);
+      }
+
+      function prevSlide() {
+        showSlide(currentIndex - 1);
+      }
+
+      nextBtn.addEventListener('click', () => {
+        nextSlide();
+        resetTimer();
+      });
+
+      prevBtn.addEventListener('click', () => {
+        prevSlide();
+        resetTimer();
+      });
+
+      function startTimer() {
+        slideInterval = setInterval(nextSlide, 5000);
+      }
+
+      function resetTimer() {
+        clearInterval(slideInterval);
+        startTimer();
+      }
+
+      startTimer();
+    });
+  </script>
+</body>
+</html>
